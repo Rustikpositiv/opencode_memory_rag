@@ -6,3 +6,11 @@ coverage/
 scratch/
 .openmemory/
 memory-data/
+.opencode/
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
