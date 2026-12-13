@@ -8,6 +8,8 @@
 `<data>/memory/<projectID>.db` и `<data>/memory/global.db`, где `<data>` —
 `$XDG_DATA_HOME/opencode` или `~/.local/share/opencode`.
 
+Репозиторий: <https://github.com/Rustikpositiv/opencode_memory_rag>.
+
 ## Возможности
 
 - **Проектная изоляция**: у каждого проекта своя база; глобальная база хранит только
@@ -26,25 +28,31 @@
 
 ## Требования
 
-- OpenCode V2 (проверено на API `@opencode/plugin@2.5.1`).
+- OpenCode V2 (целевой API `@opencode/plugin@2.5.1`; smoke-harness повторяет его
+  контракт, так как CLI OpenCode в среде разработки не установлен).
 - Node.js ≥ 22.5 (встроенный `node:sqlite`) или Bun (`bun:sqlite`), либо
   `better-sqlite3`, либо JSONL-fallback (работает всегда).
 - Для реальных эмбеддингов модель скачивается один раз при первом использовании.
 
 ## Установка
 
+Пакет не опубликован в npm; используйте репозиторий:
+
 ```bash
-npm install opencode-memory-rag
+git clone https://github.com/Rustikpositiv/opencode_memory_rag.git
+cd opencode_memory_rag
+npm install
 ```
 
-Подключите пакет в `opencode.json(c)` (или положите плагин в `.opencode/plugins/`):
+Подключите локальный каталог плагина в `opencode.json(c)` (или положите его в
+`.opencode/plugins/`):
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
     {
-      "package": "opencode-memory-rag",
+      "package": "./opencode_memory_rag",
       "options": {
         "embeddingModel": "Xenova/bge-m3",
         "embeddingDtype": "q8",
