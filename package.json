@@ -1,0 +1,29 @@
+{
+  "name": "opencode-memory-rag",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Persistent project-scoped long-term memory for OpenCode V2 coding agents: SQLite + local embeddings + hybrid RAG.",
+  "main": "index.ts",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "smoke": "tsx test/smoke/plugin-smoke.ts"
+  },
+  "keywords": [
+    "opencode",
+    "plugin",
+    "memory",
+    "rag",
+    "sqlite",
+    "embeddings"
+  ],
+  "license": "MIT"
+}
