@@ -144,5 +144,6 @@ npm run smoke       # smoke-сценарий плагина через harness
 
 ## Лицензия
 
-GPL-2.0-only — GNU General Public License v2.0, только эта версия (без «or later»).
-Полный текст: [LICENSE](LICENSE).
+GPL-2.0-or-later — GNU General Public License v2.0 или любая более поздняя версия.
+Вариант «or later» выбран для совместимости с зависимостями под Apache-2.0.
+Полный текст v2: [LICENSE](LICENSE).

@@ -179,4 +179,4 @@ each prompt   → event.prompt.text += "\n\n<memory>...</memory>" (если scor
 - Автоизвлечение срабатывает на session hook `experimental.idle` и читает
   последний обмен через `ctx.session.context({ sessionID })`; без `extractModel`
   оно выключено.
-- Лицензия проекта — GPL-2.0-only (GNU GPL v2, без «or later»).
+- Лицензия проекта — GPL-2.0-or-later (GNU GPL v2 или любая более поздняя версия).

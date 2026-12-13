@@ -25,7 +25,7 @@
     "sqlite",
     "embeddings"
   ],
-  "license": "GPL-2.0-only",
+  "license": "GPL-2.0-or-later",
   "devDependencies": {
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
