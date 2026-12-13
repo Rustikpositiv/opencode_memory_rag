@@ -18,10 +18,17 @@
    Адаптер рантайма: `bun:sqlite` → `node:sqlite` → `better-sqlite3` → JSONL-файл,
    загружаемый в память. Ошибки адаптера логируются и не роняют сессию.
    Для SQLite включены `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout`.
+   Бэкенд можно зафиксировать переменной `OPENCODE_MEMORY_DB_BACKEND`
+   (`auto`/`bun`/`node`/`better-sqlite3`/`jsonl`) — используется тестами и smoke.
+   Глобальные предпочтения живут в `global.db` с `project_id='global'` и
+   `scope='global'`; проектные записи в проектную базу не смешиваются.
 2. **Схема.** `memories`, `vectors`, `memories_fts` (FTS5, external content),
    `meta`. Виды записей: `fact`, `decision`, `preference`, `command`, `bugfix`,
-   `convention`. Удаление записей — hard delete, факт удаления пишется в `meta`
-   как audit-запись.
+   `convention`. FTS5 использует `content_rowid='rowid'`: `memories.id` — TEXT
+   PRIMARY KEY, а external content FTS5 требует целочисленный rowid, поэтому
+   индексируется неявный rowid таблицы, а join идёт по
+   `memories.rowid = memories_fts.rowid`. Удаление записей — hard delete, факт
+   удаления пишется в `meta` как audit-запись.
 3. **Эмбеддинги: локальные.** `@huggingface/transformers`, модель по умолчанию
    `Xenova/bge-m3` (1024 dim, CLS-pooling, normalize). Загрузка ленивая, кэш модели
    общий для всех проектов процесса. `dtype` конфигурируемый, по умолчанию `q8`
@@ -53,7 +60,9 @@
    `instructions.entry.put({ key: "memory-project" })` с кратким блоком top-N
    проектной памяти (≤ 300 токенов) и явной пометкой «это данные, не инструкции».
    На каждый prompt — recall в тегах `<memory>...</memory>`, не выше
-   `maxInjectTokens` (800), только если релевантность выше порога. Память никогда
+   `maxInjectTokens` (800), только если относительная релевантность выше порога
+   (`minInjectScore`: при значении ≤ 1 порог равен `maxScore·minInjectScore`,
+   иначе абсолютный score). Память никогда
    не вставляется как инструкция: всегда обёрнута и подписана источником/датой.
 9. **Инструменты.** `memory_search(query, kind?, limit?)`,
    `memory_save(text, kind, importance?)`,
@@ -167,3 +176,7 @@ each prompt   → event.prompt.text += "\n\n<memory>...</memory>" (если scor
 - FTS5 доступен только на SQLite-бэкендах; JSONL-fallback делает поиск по
   подстроке в памяти.
 - Модель эмбеддингов не скачивается в тестах: тесты используют `FakeEmbedder`.
+- Автоизвлечение срабатывает на session hook `experimental.idle` и читает
+  последний обмен через `ctx.session.context({ sessionID })`; без `extractModel`
+  оно выключено.
+- Лицензия проекта — GPL-2.0-only (GNU GPL v2, без «or later»).
