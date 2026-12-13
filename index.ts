@@ -8,10 +8,13 @@
  * Everything here is fail-open: a broken memory subsystem logs and never
  * blocks the session.
  */
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { Plugin } from "@opencode/plugin";
 import {
   globalDbPath,
   projectDbPath,
+  projectLocalDbPath,
   resolveConfig,
   resolveDataDir,
 } from "./src/config.js";
@@ -78,6 +81,23 @@ export function createLogger(prefix: string = LOG_PREFIX): Logger {
 }
 
 /**
+ * Project-local databases must never be committed. A nested .gitignore keeps
+ * them out even when the project tracks `.opencode/` config.
+ */
+function ensureProjectMemoryIgnore(dbPath: string): void {
+  try {
+    const dir = dirname(dbPath);
+    mkdirSync(dir, { recursive: true });
+    const ignorePath = join(dir, ".gitignore");
+    if (!existsSync(ignorePath)) {
+      writeFileSync(ignorePath, "*\n!.gitignore\n", "utf8");
+    }
+  } catch {
+    // Best effort: a missing .gitignore must not break memory.
+  }
+}
+
+/**
  * Wire the plugin into a host context. Returns a cleanup function that
  * disposes hook registrations and closes the stores.
  */
@@ -107,6 +127,14 @@ export async function setupMemoryPlugin(
     }
   }
   const projectId = ctx.location?.project?.id ?? "unknown";
+  const projectRoot =
+    ctx.location?.project?.canonical ??
+    ctx.location?.directory ??
+    process.cwd();
+  const projectDbFile =
+    config.storageMode === "project"
+      ? projectLocalDbPath(projectRoot, projectId)
+      : projectDbPath(dataDir, projectId);
   const generateText: GenerateText =
     overrides.generateText ??
     ((input) => ctx.experimental.generate.text(input));
@@ -133,6 +161,9 @@ export async function setupMemoryPlugin(
   const getStore = (): Promise<MemoryStore> => {
     if (!storePromise) {
       const pending = (async () => {
+        if (config.storageMode === "project") {
+          ensureProjectMemoryIgnore(projectDbFile);
+        }
         let embedder: Embedder | null = null;
         try {
           embedder = await getEmbedderLazy();
@@ -143,7 +174,7 @@ export async function setupMemoryPlugin(
           );
         }
         const store = await storeFactory({
-          dbPath: projectDbPath(dataDir, projectId),
+          dbPath: projectDbFile,
           projectId,
           config,
           embedder,

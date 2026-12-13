@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import type { MemoryConfig } from "./types.js";
+import type { MemoryConfig, MemoryStorageMode } from "./types.js";
 
 export const MEMORY_DIR_NAME = "memory";
 
@@ -19,6 +19,7 @@ export const DEFAULT_CONFIG: MemoryConfig = {
   decayMinRecency: 0.05,
   maxMemoryChars: 2000,
   enableGlobal: true,
+  storageMode: "shared",
 };
 
 function asString(value: unknown, fallback: string): string {
@@ -96,6 +97,10 @@ export function resolveConfig(
       asNumber(o.maxMemoryChars, DEFAULT_CONFIG.maxMemoryChars, 80, 20_000),
     ),
     enableGlobal: asBoolean(o.enableGlobal, DEFAULT_CONFIG.enableGlobal),
+    storageMode:
+      o.storageMode === "project" || o.storageMode === "per-project"
+        ? ("project" as MemoryStorageMode)
+        : ("shared" as MemoryStorageMode),
   };
 }
 
@@ -112,6 +117,22 @@ export function resolveDataDir(dbDir?: string | null): string {
 
 export function projectDbPath(dataDir: string, projectId: string): string {
   return join(dataDir, MEMORY_DIR_NAME, `${sanitizeProjectId(projectId)}.db`);
+}
+
+/**
+ * Project-local database: `<project>/.opencode/memory/<projectID>.db`.
+ * Deleting the project directory then deletes its memory with it.
+ */
+export function projectLocalDbPath(
+  projectRoot: string,
+  projectId: string,
+): string {
+  return join(
+    projectRoot,
+    ".opencode",
+    MEMORY_DIR_NAME,
+    `${sanitizeProjectId(projectId)}.db`,
+  );
 }
 
 export function globalDbPath(dataDir: string): string {

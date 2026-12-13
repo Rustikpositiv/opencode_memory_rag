@@ -20,6 +20,10 @@
    Для SQLite включены `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout`.
    Бэкенд можно зафиксировать переменной `OPENCODE_MEMORY_DB_BACKEND`
    (`auto`/`bun`/`node`/`better-sqlite3`/`jsonl`) — используется тестами и smoke.
+   При `storageMode: "project"` проектная база лежит в
+   `<project>/.opencode/memory/<projectID>.db` (рядом создаётся вложенный
+   `.gitignore`), поэтому удаление каталога проекта удаляет и его память;
+   `global.db` остаётся в общем каталоге.
    Глобальные предпочтения живут в `global.db` с `project_id='global'` и
    `scope='global'`; проектные записи в проектную базу не смешиваются.
 2. **Схема.** `memories`, `vectors`, `memories_fts` (FTS5, external content),

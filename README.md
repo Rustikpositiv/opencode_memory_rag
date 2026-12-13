@@ -86,6 +86,7 @@ npm install
 | `dedupeThreshold` | `0.92` | Косинус, выше которого запись считается дублем |
 | `decayHalfLifeDays` | `30` | Полураспад recency для decay/ранжирования |
 | `dbDir` | `null` | Переопределить `<data>` (корень данных) |
+| `storageMode` | `shared` | `shared` — `<data>/memory`; `project` — `<project>/.opencode/memory` (память удаляется вместе с проектом) |
 | `minInjectScore` | `0.15` | Относительный порог релевантности для инъекции (0..1) |
 | `extractEveryTurns` | `3` | Сколько ходов минимум между извлечениями |
 | `decayMinRecency` | `0.05` | Ниже этого recency запись архивируется при открытии базы |

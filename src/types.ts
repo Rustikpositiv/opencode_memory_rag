@@ -8,6 +8,9 @@
 
 export type MemoryScope = "project" | "global";
 
+/** Where project databases live: the shared data dir or inside the project. */
+export type MemoryStorageMode = "shared" | "project";
+
 export type MemoryKind =
   | "fact"
   | "decision"
@@ -291,6 +294,7 @@ export interface MemoryConfig {
   decayMinRecency: number;
   maxMemoryChars: number;
   enableGlobal: boolean;
+  storageMode: MemoryStorageMode;
 }
 
 /** A validated record produced by the extraction model. */
